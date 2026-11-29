@@ -15,11 +15,9 @@ async function formatLogMessage(
     .join(':')
   prefixes.push(`(${timePrefix})`)
 
-  const logLevelPrefix = `[${logLevel}]:`.padEnd(MaxLogLevelLength + 3, ' ')
-  prefixes.push(logLevelPrefix)
+  prefixes.push(formatTag(logLevel, MaxLogLevelLength))
 
-  if (logPrefix)
-    prefixes.push(`[${logPrefix}]:`.padEnd(MaxLogPrefixLength + 3, ' '))
+  if (logPrefix) prefixes.push(formatTag(logPrefix, MaxLogPrefixLength))
 
   const joinedPrefixes = prefixes.join(' ')
   const messageStr = await convertUnknownToString(message)
@@ -27,6 +25,10 @@ async function formatLogMessage(
   //       logging completely if we only have (usually hardcoded) prefixes
   if (!messageStr.length) return ''
   return `${joinedPrefixes} ${messageStr}`
+}
+
+function formatTag(label: string, maxWidth: number): string {
+  return `[${label}]:`.padEnd(maxWidth + 3, ' ')
 }
 
 async function convertUnknownToString(
